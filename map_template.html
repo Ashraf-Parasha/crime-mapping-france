@@ -27,7 +27,7 @@
 <main class="grille">
   <aside class="colonne gauche" aria-label="Settings and legend">
     <div class="recherche">
-      <input id="searchBox" type="search" placeholder="Municipality or département…" autocomplete="off" aria-label="Search">
+      <input id="searchBox" type="search" placeholder="Municipality or department…" autocomplete="off" aria-label="Search">
       <div class="suggestions" id="suggestions"></div>
     </div>
 
@@ -39,7 +39,7 @@
         <h3>Display</h3>
         <div class="segments" id="viewChoice">
           <button data-v="municipalities" class="actif">Municipalities</button>
-          <button data-v="departements">Départements</button>
+          <button data-v="departements">Departments</button>
         </div>
         <div id="measureBlock">
           <h3>Measure</h3>
@@ -170,13 +170,13 @@ function draw() {
   Ash.legend(document.getElementById("legend"), gap
     ? { colours, unit: `${TYPES[i]}: observed rate ÷ rate expected from density`,
         breaks: ["×0.5", "×0.7", "×0.87", "×1.15", "×1.43", "×2"], poles: ["◀ fewer than expected", "more than expected ▶"] }
-    : { colours, unit: `${TYPES[i]}, offences per 1,000 inhabitants per year${munis ? "" : " (département)"}`,
+    : { colours, unit: `${TYPES[i]}, offences per 1,000 inhabitants per year${munis ? "" : " (department)"}`,
         breaks: breaks.map(x => num(x)), poles: ["◀ lower", "higher ▶"] });
   document.getElementById("legendNote").textContent = gap
     ? "Dense cities record more offences per inhabitant. This measure compares each municipality with the average of municipalities of the same density: grey, as expected; blue, fewer; red, more."
     : munis
       ? "Seven equal-count classes: each colour groups one seventh of the municipalities. The circle size follows the population."
-      : "Seven equal-count classes: each colour groups one seventh of the départements.";
+      : "Seven equal-count classes: each colour groups one seventh of the departments.";
 
   // Municipalities: the most populous first, small ones on top
   muniLayer.clearLayers();
@@ -195,7 +195,7 @@ function draw() {
     });
   }
 
-  // Départements
+  // Departments
   if (deptLayer) map.removeLayer(deptLayer);
   deptLayer = L.geoJSON(OUTLINES, { renderer,
     style: f => { const v = (DEPTS[f.properties.code] || [])[i];
@@ -249,7 +249,7 @@ Ash.choice("typeChoice", v => { state.type = +v; draw(); });
 Ash.choice("viewChoice", v => { state.view = v; draw(); });
 Ash.choice("measureChoice", v => { state.measure = v; draw(); });
 Ash.search(document.getElementById("searchBox"), document.getElementById("suggestions"),
-  [...OUTLINES.features.map(f => ({ name: f.properties.nom, detail: "département " + f.properties.code, dep: f.properties.code })),
+  [...OUTLINES.features.map(f => ({ name: f.properties.nom, detail: "department " + f.properties.code, dep: f.properties.code })),
    ...MUNIS.map(c => ({ name: c[2], detail: `${c[3]} · ${c[4].toLocaleString("en-GB")} inhab.`, c }))],
   e => e.dep ? goToDept(e.dep) : map.flyTo([e.c[0], e.c[1]], 12, { duration: 0.8 }));
 let prevZoom = map.getZoom();

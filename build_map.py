@@ -1,7 +1,7 @@
 """Step 3: self-contained interactive map (a single HTML file, Leaflet embedded).
 
 Each municipality with 5,000+ inhabitants is a circle coloured by its rate, or by the gap to
-what its density would predict; a second layer colours the départements.
+what its density would predict; a second layer colours the departments.
 Run after crimes.py.
 """
 import base64

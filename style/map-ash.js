@@ -3,7 +3,7 @@
 const Ash = (() => {
   const num = (x, n = 1) => x.toLocaleString("en-GB", { minimumFractionDigits: n, maximumFractionDigits: n });
 
-  // Vector base layer (départements) under the tiles: without a network, France is still drawn.
+  // Vector base layer (departments) under the tiles: without a network, France is still drawn.
   // With a network, the Esri basemap covers it and its place names are drawn above the data.
   function map(id, outlines, attribution) {
     const c = L.map(id, { preferCanvas: true, zoomControl: false, minZoom: innerWidth > 820 ? 5 : 4, maxZoom: 14,
