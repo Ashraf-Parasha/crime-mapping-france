@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1426">
+<title>Crime in France · interactive map</title>
+<style>__LEAFLET_CSS__</style>
+<style>__STYLE_CSS__</style>
+<script>__LEAFLET_JS__</script>
+<script>__STYLE_JS__</script>
+</head>
+<body>
+<header class="bandeau">
+  <div class="titres">
+    <div class="surtitre">Public safety · Municipalities with 5,000+ inhabitants</div>
+    <h1>Mapping crime in France</h1>
+    <p class="chapo">Offences recorded by the police and gendarmerie, annual average 2023-2025
+      (French Ministry of the Interior, SSMSI). Hover over the map to read a rate, click for the details of a municipality.</p>
+  </div>
+  <div class="chiffres">
+    <div class="chiffre"><div class="val" id="median"></div><div class="lib">offences per 1,000 inhabitants per year in the median municipality</div></div>
+    <div class="chiffre"><div class="val" id="ratio"></div><div class="lib">between the most and least affected quarters of municipalities (medians)</div></div>
+  </div>
+</header>
+
+<main class="grille">
+  <aside class="colonne gauche" aria-label="Settings and legend">
+    <div class="recherche">
+      <input id="searchBox" type="search" placeholder="Municipality or département…" autocomplete="off" aria-label="Search">
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <details class="bloc" open>
+      <summary><span class="num">1</span><span class="t">Settings</span><span class="resume" id="settingsSummary"></span></summary>
+      <div class="corps">
+        <h3>Offence type</h3>
+        <div class="pastilles" id="typeChoice"></div>
+        <h3>Display</h3>
+        <div class="segments" id="viewChoice">
+          <button data-v="municipalities" class="actif">Municipalities</button>
+          <button data-v="departements">Départements</button>
+        </div>
+        <div id="measureBlock">
+          <h3>Measure</h3>
+          <div class="segments" id="measureChoice">
+            <button data-v="rate" class="actif">Raw rate</button>
+            <button data-v="gap">At equal density</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="bloc" open>
+      <summary><span class="num">2</span><span class="t">Legend</span></summary>
+      <div class="corps">
+        <div class="legende" id="legend"></div>
+        <div class="note" id="legendNote"></div>
+      </div>
+    </details>
+
+    <details class="bloc">
+      <summary><span class="num">3</span><span class="t">How to read the map</span></summary>
+      <div class="corps lecture">
+        <p><b>Each circle is a municipality</b> with 5,000 inhabitants or more. Its size follows the population,
+          its colour the number of offences per 1,000 inhabitants per year.</p>
+        <p><b>"At equal density"</b> compares each municipality with municipalities of similar density: a large city
+          mechanically records more offences per inhabitant than a small town. ×2 means twice as many as expected.</p>
+        <div class="avertissement">These figures count <b>recorded</b> offences: they also depend on the complaints
+          filed and on police activity. Rates are expressed per <b>resident</b> population,
+          which inflates those of tourist, shopping or business municipalities.</div>
+      </div>
+    </details>
+  </aside>
+
+  <section class="cadre-carte"><div id="carte" aria-label="Crime map"></div></section>
+
+  <aside class="colonne droite" aria-label="Rankings">
+    <details class="bloc" open>
+      <summary><span class="num">4</span><span class="t">Cities with 20,000+ inhabitants</span></summary>
+      <div class="corps">
+        <div class="sous" id="rankingSubtitle"></div>
+        <h3>Most affected</h3>
+        <table class="classement" id="top"></table>
+        <h3>Least affected</h3>
+        <table class="classement" id="bottom"></table>
+        <div class="note">Click a row to centre the map on the city.</div>
+      </div>
+    </details>
+    <details class="bloc" open>
+      <summary><span class="num">5</span><span class="t">What goes together</span></summary>
+      <div class="corps">
+        <div class="sous">At equal density, association between this rate and each social indicator</div>
+        <table class="classement" id="correl" style="margin-top:6px"></table>
+        <div class="note">Partial rank (Spearman) correlation over 2,146 municipalities, density controlled for.
+          <span style="color:#2F6DB5;font-weight:650">Blue</span>: goes with fewer offences;
+          <span style="color:#C2502C;font-weight:650">orange</span>: with more. Correlation is not causation.</div>
+      </div>
+    </details>
+  </aside>
+</main>
+
+<footer class="pied">
+  <span><b>Sources</b> · Offences: SSMSI municipal database (French Ministry of the Interior), 2023-2025</span>
+  <span>Social indicators: INSEE, 2022 census and Filosofi</span>
+  <span>Outlines: france-geojson</span><span>Basemap: © OpenStreetMap, © CARTO</span>
+</footer>
+
+<script>
+const MUNIS = __MUNICIPALITIES__;   // [lat, lon, name, dept, pop., rate×8, ratio×8, density, income, poverty, unemployment, 15-29, social housing, second homes]
+const DEPTS = __DEPARTEMENTS__;     // {dept: [rate×8]}
+const OUTLINES = __OUTLINES__;
+const TYPES = __TYPES__;
+const PARTIAL = __PARTIAL__;
+const VARIABLES = __VARIABLES__;
+const NT = TYPES.length;
+// Validated sequential palette (one hue, light to dark) and diverging blue → grey → red
+const SEQ = ["#F8C3A5","#F49E74","#EC7548","#D8502C","#B33620","#882214","#5C130C"];
+const DIV = ["#1D4F91","#4A86C8","#94BFE6","#B3B8BF","#EFA48F","#D6604D","#A1241E"];
+const GAP_BREAKS = [0.5, 0.7, 0.87, 1.15, 1.43, 2];
+const DEPT_NAMES = Object.fromEntries(OUTLINES.features.map(f => [f.properties.code, f.properties.nom]));
+
+const state = { type: 0, view: "municipalities", measure: "rate" };
+const num = Ash.num;
+const quantile = (a, q) => { const b = [...a].sort((x, y) => x - y); return b[Math.floor(q * (b.length - 1))]; };
+const bin = (x, b) => { let k = 0; while (k < b.length && x > b[k]) k++; return k; };
+
+const map = Ash.map("carte", OUTLINES, "Data: SSMSI, INSEE");
+const renderer = L.canvas({ padding: 0.4, tolerance: 3 });
+const muniLayer = L.layerGroup().addTo(map);
+let deptLayer = null, breaks = [];
+
+const radius = pop => Math.max(3, Math.min(16, 1.6 * Math.sqrt(pop / 5000))) * (map.getZoom() >= 9 ? 1.5 : map.getZoom() < 6 ? 0.7 : 1);
+const gapTag = r => r == null ? "" : `<span class="etiquette ${r > 1.15 ? "plus" : r < 0.87 ? "moins" : "neutre"}">×${num(r, 2)}</span>`;
+
+function muniTooltip(c) {
+  const i = state.type, x = c[5 + i], r = c[5 + NT + i];
+  return `<b>${c[2]}</b> <span class="doux">(${c[3]}) · ${c[4].toLocaleString("en-GB")} inhab.</span><br>
+    <span class="gros">${num(x)}</span> <span class="doux">${TYPES[i].toLowerCase()} per 1,000 inhab. per year</span>` +
+    (r != null ? `<br><span class="doux">×${num(r, 2)} compared with municipalities of the same density</span>` : "");
+}
+
+function muniPopup(c) {
+  const rows = TYPES.map((t, i) => c[5 + i] == null ? "" :
+    `<tr class="${i === state.type ? "choisi" : ""}"><td>${t}</td><td class="r">${num(c[5 + i])}</td><td class="r">${gapTag(c[5 + NT + i])}</td></tr>`).join("");
+  const v = c.slice(5 + 2 * NT), d = (x, n, u) => x == null ? "–" : num(x, n) + u;
+  return `<div class="fenetre-tete"><div class="titre">${c[2]}</div>
+      <div class="doux">${DEPT_NAMES[c[3]] || ""} (${c[3]}) · ${c[4].toLocaleString("en-GB")} inhabitants</div></div>
+    <div class="fenetre-corps"><table><tr class="entete"><td>Per 1,000 inhab. per year</td><td class="r">Rate</td><td class="r">At equal density</td></tr>${rows}</table>
+      <div class="pied-fenetre">Density ${d(v[0], 0, " inhab./km²")} · median income €${d(v[1], 0, "")} · poverty ${d(v[2], 1, "%")} ·
+      unemployment ${d(v[3], 1, "%")} · aged 15-29 ${d(v[4], 1, "%")} · social housing ${d(v[5], 1, "%")} ·
+      second homes ${d(v[6], 1, "%")}</div></div>`;
+}
+
+const popupOptions = () => ({ autoPanPadding: [20, 20], maxWidth: 340, minWidth: innerWidth > 860 ? 300 : 260 });
+
+function draw() {
+  const i = state.type, munis = state.view === "municipalities", gap = munis && state.measure === "gap";
+  const values = MUNIS.map(c => c[5 + i]).filter(x => x != null).sort((a, b) => a - b);
+  const deptValues = Object.values(DEPTS).map(v => v[i]).filter(x => x != null).sort((a, b) => a - b);
+  const ref = munis ? values : deptValues;
+  breaks = [1, 2, 3, 4, 5, 6].map(k => ref[Math.floor(k * ref.length / 7)]);
+  const bounds = gap ? GAP_BREAKS : breaks, colours = gap ? DIV : SEQ;
+
+  // Key figures and legend
+  document.getElementById("median").textContent = num(quantile(values, 0.5));
+  document.getElementById("ratio").innerHTML = `×${num(quantile(values, 0.875) / quantile(values, 0.125))}`;
+  document.getElementById("settingsSummary").textContent = TYPES[i];
+  document.getElementById("measureBlock").style.display = munis ? "" : "none";
+  Ash.legend(document.getElementById("legend"), gap
+    ? { colours, unit: `${TYPES[i]}: observed rate ÷ rate expected from density`,
+        breaks: ["×0.5", "×0.7", "×0.87", "×1.15", "×1.43", "×2"], poles: ["◀ fewer than expected", "more than expected ▶"] }
+    : { colours, unit: `${TYPES[i]}, offences per 1,000 inhabitants per year${munis ? "" : " (département)"}`,
+        breaks: breaks.map(x => num(x)), poles: ["◀ lower", "higher ▶"] });
+  document.getElementById("legendNote").textContent = gap
+    ? "Dense cities record more offences per inhabitant. This measure compares each municipality with the average of municipalities of the same density: grey, as expected; blue, fewer; red, more."
+    : munis
+      ? "Seven equal-count classes: each colour groups one seventh of the municipalities. The circle size follows the population."
+      : "Seven equal-count classes: each colour groups one seventh of the départements.";
+
+  // Municipalities: the most populous first, small ones on top
+  muniLayer.clearLayers();
+  if (munis) {
+    MUNIS.filter(c => c[5 + i] != null).sort((a, b) => b[4] - a[4]).forEach(c => {
+      const x = gap ? c[5 + NT + i] : c[5 + i];
+      if (x == null) return;
+      const r = radius(c[4]);
+      const m = L.circleMarker([c[0], c[1]], { renderer, radius: r, weight: 0.8, color: "#FFFFFF",
+        fillColor: colours[bin(x, bounds)], fillOpacity: 0.92 });
+      m.bindTooltip(() => muniTooltip(c), { className: "bulle", direction: "top", offset: [0, -r], opacity: 1 })
+       .bindPopup(() => muniPopup(c), popupOptions())
+       .on("mouseover", () => m.setStyle({ radius: r + 2, weight: 2.2, color: "#0B1426" }))
+       .on("mouseout", () => m.setStyle({ radius: r, weight: 0.8, color: "#FFFFFF" }))
+       .addTo(muniLayer);
+    });
+  }
+
+  // Départements
+  if (deptLayer) map.removeLayer(deptLayer);
+  deptLayer = L.geoJSON(OUTLINES, { renderer,
+    style: f => { const v = (DEPTS[f.properties.code] || [])[i];
+      return munis ? { color: "#8F9AAB", weight: 0.7, fill: false, interactive: false }
+        : { color: "#FFFFFF", weight: 1, fillOpacity: v != null ? 0.92 : 1, fillColor: v != null ? SEQ[bin(v, breaks)] : "#C9CED6" }; },
+    onEachFeature: (f, layer) => { if (munis) return;
+      const v = DEPTS[f.properties.code] || [];
+      layer.bindTooltip(`<b>${f.properties.nom}</b> <span class="doux">(${f.properties.code})</span><br>` +
+        (v[i] != null ? `<span class="gros">${num(v[i])}</span> <span class="doux">${TYPES[i].toLowerCase()} per 1,000 inhab. per year</span>`
+                      : `<span class="doux">no data available</span>`),
+        { className: "bulle", sticky: true, opacity: 1, direction: "top", offset: [0, -10] });
+      layer.on("mouseover", () => { layer.setStyle({ weight: 2.5, color: "#0B1426" }); layer.bringToFront(); })
+           .on("mouseout", () => deptLayer.resetStyle(layer))
+           .on("click", () => goToDept(f.properties.code));
+    } }).addTo(map);
+  if (munis) deptLayer.bringToBack();
+
+  // Ranking: cities with 20,000+ inhabitants
+  const key = c => gap ? c[5 + NT + i] : c[5 + i];
+  const sorted = MUNIS.filter(c => c[4] >= 20000 && key(c) != null).sort((a, b) => key(b) - key(a));
+  const max = key(sorted[0]);
+  const fmt = c => gap ? "×" + num(key(c), 2) : num(key(c));
+  const gauge = c => { const x = key(c), col = gap ? DIV[bin(x, GAP_BREAKS)] : SEQ[bin(c[5 + i], breaks)];
+    const w = gap ? 8 + 92 * Math.min(1, Math.log(x / 0.4) / Math.log(max / 0.4)) : 8 + 92 * x / max;
+    return `<td class="jauge"><div class="jauge-fond"><span style="width:${Math.max(4, w)}%;background:${col}"></span></div></td>`; };
+  const row = (c, rank) => `<tr class="cliquable" data-lat="${c[0]}" data-lon="${c[1]}"><td class="rang">${rank}</td>
+    <td>${c[2]}<span class="code">${c[3]}</span></td>${gauge(c)}<td class="v">${fmt(c)}</td></tr>`;
+  document.getElementById("rankingSubtitle").textContent = gap
+    ? `${TYPES[i]}, rate relative to municipalities of the same density`
+    : `${TYPES[i]}, offences per 1,000 inhabitants per year`;
+  document.getElementById("top").innerHTML = sorted.slice(0, 5).map((c, k) => row(c, k + 1)).join("");
+  document.getElementById("bottom").innerHTML = sorted.slice(-5).reverse().map((c, k) => row(c, sorted.length - k)).join("");
+  document.querySelectorAll(".classement tr.cliquable").forEach(tr => tr.onclick = () =>
+    map.flyTo([+tr.dataset.lat, +tr.dataset.lon], 12, { duration: 0.8 }));
+  document.getElementById("correl").innerHTML = VARIABLES.map((v, j) => {
+    const r = PARTIAL[TYPES[i]][j], w = Math.abs(r) * 50;
+    const style = r >= 0 ? `left:50%;width:${w}%;background:#D9663A` : `right:50%;width:${w}%;background:#4A86C8`;
+    return `<tr><td style="width:48%">${v}</td><td><div class="barre"><span style="${style}"></span></div></td>
+      <td class="v" style="width:44px">${r > 0 ? "+" : r < 0 ? "−" : ""}${num(Math.abs(r), 2)}</td></tr>`; }).join("");
+}
+
+function goToDept(code) {
+  const f = OUTLINES.features.find(x => x.properties.code === code);
+  if (f) Ash.goTo(map, L.geoJSON(f).getBounds());
+}
+
+// Controls
+document.getElementById("typeChoice").innerHTML = TYPES.map((t, i) =>
+  `<button data-v="${i}" class="${i === 0 ? "actif" : ""}">${t}</button>`).join("");
+Ash.choice("typeChoice", v => { state.type = +v; draw(); });
+Ash.choice("viewChoice", v => { state.view = v; draw(); });
+Ash.choice("measureChoice", v => { state.measure = v; draw(); });
+Ash.search(document.getElementById("searchBox"), document.getElementById("suggestions"),
+  [...OUTLINES.features.map(f => ({ name: f.properties.nom, detail: "département " + f.properties.code, dep: f.properties.code })),
+   ...MUNIS.map(c => ({ name: c[2], detail: `${c[3]} · ${c[4].toLocaleString("en-GB")} inhab.`, c }))],
+  e => e.dep ? goToDept(e.dep) : map.flyTo([e.c[0], e.c[1]], 12, { duration: 0.8 }));
+let prevZoom = map.getZoom();
+map.on("zoomend", () => { const z = map.getZoom(); if ((z >= 9) !== (prevZoom >= 9)) draw(); prevZoom = z; });
+draw();
+</script>
+</body>
+</html>

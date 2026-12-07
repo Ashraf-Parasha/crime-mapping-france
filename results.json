@@ -1,0 +1,643 @@
+{
+ "municipalities": 2146,
+ "population": 40862085,
+ "years": [
+  2023,
+  2024,
+  2025
+ ],
+ "threshold": 5000,
+ "published_share": {
+  "Burglaries": 0.954,
+  "Non-violent thefts": 0.998,
+  "Thefts from vehicles": 0.885,
+  "Criminal damage": 1.0,
+  "Non-domestic violence": 0.907,
+  "Domestic violence": 0.982,
+  "Drug use": 0.823,
+  "Fraud": 1.0
+ },
+ "median_rate": {
+  "Burglaries": 2.94,
+  "Non-violent thefts": 5.8,
+  "Thefts from vehicles": 2.43,
+  "Criminal damage": 7.99,
+  "Non-domestic violence": 2.69,
+  "Domestic violence": 3.59,
+  "Drug use": 2.86,
+  "Fraud": 6.09
+ },
+ "raw_correlation": {
+  "log_density": {
+   "Burglaries": 0.102,
+   "Non-violent thefts": 0.421,
+   "Thefts from vehicles": 0.423,
+   "Criminal damage": 0.302,
+   "Non-domestic violence": 0.248,
+   "Domestic violence": 0.185,
+   "Drug use": 0.275,
+   "Fraud": 0.181
+  },
+  "income": {
+   "Burglaries": 0.282,
+   "Non-violent thefts": -0.201,
+   "Thefts from vehicles": -0.014,
+   "Criminal damage": -0.57,
+   "Non-domestic violence": -0.644,
+   "Domestic violence": -0.665,
+   "Drug use": -0.422,
+   "Fraud": 0.3
+  },
+  "poverty": {
+   "Burglaries": -0.167,
+   "Non-violent thefts": 0.435,
+   "Thefts from vehicles": 0.192,
+   "Criminal damage": 0.703,
+   "Non-domestic violence": 0.745,
+   "Domestic violence": 0.706,
+   "Drug use": 0.563,
+   "Fraud": -0.126
+  },
+  "unemployment": {
+   "Burglaries": -0.104,
+   "Non-violent thefts": 0.436,
+   "Thefts from vehicles": 0.202,
+   "Criminal damage": 0.692,
+   "Non-domestic violence": 0.702,
+   "Domestic violence": 0.655,
+   "Drug use": 0.524,
+   "Fraud": -0.077
+  },
+  "youth": {
+   "Burglaries": -0.136,
+   "Non-violent thefts": 0.366,
+   "Thefts from vehicles": 0.353,
+   "Criminal damage": 0.337,
+   "Non-domestic violence": 0.412,
+   "Domestic violence": 0.377,
+   "Drug use": 0.339,
+   "Fraud": -0.003
+  },
+  "social_housing": {
+   "Burglaries": -0.147,
+   "Non-violent thefts": 0.277,
+   "Thefts from vehicles": 0.26,
+   "Criminal damage": 0.451,
+   "Non-domestic violence": 0.487,
+   "Domestic violence": 0.491,
+   "Drug use": 0.362,
+   "Fraud": -0.097
+  },
+  "second_homes": {
+   "Burglaries": 0.067,
+   "Non-violent thefts": 0.253,
+   "Thefts from vehicles": -0.059,
+   "Criminal damage": 0.098,
+   "Non-domestic violence": 0.0,
+   "Domestic violence": -0.137,
+   "Drug use": 0.098,
+   "Fraud": 0.271
+  }
+ },
+ "partial_correlation": {
+  "income": {
+   "Burglaries": 0.286,
+   "Non-violent thefts": -0.211,
+   "Thefts from vehicles": -0.004,
+   "Criminal damage": -0.59,
+   "Non-domestic violence": -0.659,
+   "Domestic violence": -0.673,
+   "Drug use": -0.432,
+   "Fraud": 0.309
+  },
+  "poverty": {
+   "Burglaries": -0.208,
+   "Non-violent thefts": 0.358,
+   "Thefts from vehicles": 0.077,
+   "Criminal damage": 0.674,
+   "Non-domestic violence": 0.726,
+   "Domestic violence": 0.694,
+   "Drug use": 0.525,
+   "Fraud": -0.191
+  },
+  "unemployment": {
+   "Burglaries": -0.138,
+   "Non-violent thefts": 0.367,
+   "Thefts from vehicles": 0.098,
+   "Criminal damage": 0.664,
+   "Non-domestic violence": 0.68,
+   "Domestic violence": 0.639,
+   "Drug use": 0.485,
+   "Fraud": -0.134
+  },
+  "youth": {
+   "Burglaries": -0.257,
+   "Non-violent thefts": 0.146,
+   "Thefts from vehicles": 0.126,
+   "Criminal damage": 0.2,
+   "Non-domestic violence": 0.34,
+   "Domestic violence": 0.34,
+   "Drug use": 0.223,
+   "Fraud": -0.151
+  },
+  "social_housing": {
+   "Burglaries": -0.241,
+   "Non-violent thefts": 0.065,
+   "Thefts from vehicles": 0.04,
+   "Criminal damage": 0.359,
+   "Non-domestic violence": 0.433,
+   "Domestic violence": 0.473,
+   "Drug use": 0.264,
+   "Fraud": -0.235
+  },
+  "second_homes": {
+   "Burglaries": 0.106,
+   "Non-violent thefts": 0.45,
+   "Thefts from vehicles": 0.088,
+   "Criminal damage": 0.214,
+   "Non-domestic violence": 0.086,
+   "Domestic violence": -0.084,
+   "Drug use": 0.203,
+   "Fraud": 0.352
+  }
+ },
+ "regression": {
+  "r2_density": {
+   "Burglaries": 0.017,
+   "Non-violent thefts": 0.192,
+   "Thefts from vehicles": 0.172,
+   "Criminal damage": 0.09,
+   "Non-domestic violence": 0.073,
+   "Domestic violence": 0.029,
+   "Drug use": 0.08,
+   "Fraud": 0.038
+  },
+  "r2_all": {
+   "Burglaries": 0.132,
+   "Non-violent thefts": 0.46,
+   "Thefts from vehicles": 0.213,
+   "Criminal damage": 0.532,
+   "Non-domestic violence": 0.457,
+   "Domestic violence": 0.435,
+   "Drug use": 0.327,
+   "Fraud": 0.21
+  }
+ },
+ "seasonality": {
+  "Residential burglaries": [
+   109.1,
+   102.2,
+   96.9,
+   90.8,
+   87.9,
+   88.2,
+   93.4,
+   100.7,
+   90.5,
+   95.3,
+   117.6,
+   127.5
+  ],
+  "Pickpocketing": [
+   95.4,
+   98.9,
+   99.9,
+   101.7,
+   96.2,
+   106.2,
+   111.8,
+   97.3,
+   96.0,
+   97.5,
+   97.5,
+   101.7
+  ],
+  "Non-acquisitive physical violence": [
+   94.7,
+   96.2,
+   99.8,
+   99.0,
+   99.2,
+   109.4,
+   105.8,
+   93.8,
+   103.7,
+   104.2,
+   99.8,
+   94.5
+  ],
+  "Sexual violence": [
+   95.9,
+   100.8,
+   103.9,
+   100.9,
+   99.4,
+   108.3,
+   100.9,
+   90.7,
+   99.5,
+   105.3,
+   101.7,
+   92.6
+  ],
+  "Destruction and damage": [
+   100.4,
+   98.3,
+   99.2,
+   102.8,
+   100.1,
+   103.6,
+   106.9,
+   91.3,
+   97.2,
+   101.3,
+   100.4,
+   98.4
+  ],
+  "Drug use": [
+   100.0,
+   106.5,
+   111.1,
+   106.4,
+   98.5,
+   99.5,
+   90.4,
+   87.5,
+   102.3,
+   108.8,
+   100.0,
+   89.1
+  ],
+  "Vehicle-related thefts": [
+   94.2,
+   97.0,
+   98.5,
+   101.1,
+   102.0,
+   103.4,
+   102.7,
+   94.6,
+   99.4,
+   105.8,
+   104.9,
+   96.2
+  ]
+ },
+ "extreme_departements": {
+  "Burglaries": {
+   "min": [
+    "2B",
+    0.7
+   ],
+   "max": [
+    "18",
+    4.87
+   ],
+   "median": 2.9450000000000003
+  },
+  "Non-violent thefts": {
+   "min": [
+    "48",
+    2.81
+   ],
+   "max": [
+    "75",
+    48.82
+   ],
+   "median": 5.725
+  },
+  "Thefts from vehicles": {
+   "min": [
+    "23",
+    0.62
+   ],
+   "max": [
+    "69",
+    9.64
+   ],
+   "median": 2.375
+  },
+  "Criminal damage": {
+   "min": [
+    "12",
+    4.97
+   ],
+   "max": [
+    "66",
+    11.76
+   ],
+   "median": 7.38
+  },
+  "Non-domestic violence": {
+   "min": [
+    "50",
+    1.77
+   ],
+   "max": [
+    "75",
+    4.92
+   ],
+   "median": 2.71
+  },
+  "Domestic violence": {
+   "min": [
+    "12",
+    2.3
+   ],
+   "max": [
+    "62",
+    5.89
+   ],
+   "median": 3.3499999999999996
+  },
+  "Drug use": {
+   "min": [
+    "49",
+    1.67
+   ],
+   "max": [
+    "75",
+    12.35
+   ],
+   "median": 3.165
+  },
+  "Fraud": {
+   "min": [
+    "79",
+    4.29
+   ],
+   "max": [
+    "75",
+    11.88
+   ],
+   "median": 5.779999999999999
+  }
+ },
+ "quartiles": {
+  "poverty": {
+   "Burglaries": [
+    3.3,
+    3.02,
+    2.86,
+    2.67
+   ],
+   "Non-violent thefts": [
+    4.2,
+    5.36,
+    6.43,
+    7.94
+   ],
+   "Thefts from vehicles": [
+    2.02,
+    2.42,
+    2.59,
+    2.82
+   ],
+   "Criminal damage": [
+    5.72,
+    7.35,
+    8.91,
+    10.98
+   ],
+   "Non-domestic violence": [
+    1.52,
+    2.23,
+    3.24,
+    4.61
+   ],
+   "Domestic violence": [
+    2.58,
+    3.3,
+    3.99,
+    4.96
+   ],
+   "Drug use": [
+    1.34,
+    2.41,
+    3.58,
+    5.66
+   ],
+   "Fraud": [
+    6.19,
+    6.27,
+    6.11,
+    5.78
+   ]
+  },
+  "income": {
+   "Burglaries": [
+    2.57,
+    2.68,
+    3.13,
+    3.56
+   ],
+   "Non-violent thefts": [
+    7.28,
+    5.73,
+    4.94,
+    5.26
+   ],
+   "Thefts from vehicles": [
+    2.57,
+    2.28,
+    2.35,
+    2.49
+   ],
+   "Criminal damage": [
+    10.89,
+    8.47,
+    6.98,
+    6.4
+   ],
+   "Non-domestic violence": [
+    4.55,
+    3.02,
+    2.08,
+    1.76
+   ],
+   "Domestic violence": [
+    5.04,
+    3.91,
+    3.08,
+    2.73
+   ],
+   "Drug use": [
+    5.1,
+    3.09,
+    1.99,
+    1.88
+   ],
+   "Fraud": [
+    5.63,
+    5.93,
+    6.09,
+    6.66
+   ]
+  },
+  "log_density": {
+   "Burglaries": [
+    2.7,
+    3.04,
+    2.97,
+    3.02
+   ],
+   "Non-violent thefts": [
+    4.44,
+    5.27,
+    5.83,
+    8.24
+   ],
+   "Thefts from vehicles": [
+    1.67,
+    2.26,
+    2.71,
+    3.36
+   ],
+   "Criminal damage": [
+    6.64,
+    7.57,
+    8.51,
+    8.87
+   ],
+   "Non-domestic violence": [
+    2.09,
+    2.57,
+    2.92,
+    3.17
+   ],
+   "Domestic violence": [
+    3.21,
+    3.39,
+    3.75,
+    3.84
+   ],
+   "Drug use": [
+    1.95,
+    2.69,
+    2.79,
+    4.12
+   ],
+   "Fraud": [
+    5.79,
+    6.03,
+    6.09,
+    6.42
+   ]
+  },
+  "second_homes": {
+   "Burglaries": [
+    2.72,
+    3.02,
+    3.09,
+    2.91
+   ],
+   "Non-violent thefts": [
+    4.77,
+    5.43,
+    6.53,
+    6.89
+   ],
+   "Thefts from vehicles": [
+    2.64,
+    2.44,
+    2.45,
+    2.22
+   ],
+   "Criminal damage": [
+    8.0,
+    7.51,
+    8.3,
+    8.49
+   ],
+   "Non-domestic violence": [
+    2.79,
+    2.46,
+    2.92,
+    2.6
+   ],
+   "Domestic violence": [
+    3.93,
+    3.48,
+    3.49,
+    3.32
+   ],
+   "Drug use": [
+    2.63,
+    2.43,
+    3.38,
+    3.33
+   ],
+   "Fraud": [
+    5.48,
+    6.18,
+    6.22,
+    6.43
+   ]
+  }
+ },
+ "correlations_between_variables": {
+  "log_density": {
+   "log_density": 1.0,
+   "income": -0.02,
+   "poverty": 0.3,
+   "unemployment": 0.28,
+   "youth": 0.62,
+   "social_housing": 0.54,
+   "second_homes": -0.32
+  },
+  "income": {
+   "log_density": -0.02,
+   "income": 1.0,
+   "poverty": -0.88,
+   "unemployment": -0.8,
+   "youth": -0.24,
+   "social_housing": -0.48,
+   "second_homes": 0.12
+  },
+  "poverty": {
+   "log_density": 0.3,
+   "income": -0.88,
+   "poverty": 1.0,
+   "unemployment": 0.9,
+   "youth": 0.42,
+   "social_housing": 0.61,
+   "second_homes": -0.08
+  },
+  "unemployment": {
+   "log_density": 0.28,
+   "income": -0.8,
+   "poverty": 0.9,
+   "unemployment": 1.0,
+   "youth": 0.32,
+   "social_housing": 0.56,
+   "second_homes": -0.04
+  },
+  "youth": {
+   "log_density": 0.62,
+   "income": -0.24,
+   "poverty": 0.42,
+   "unemployment": 0.32,
+   "youth": 1.0,
+   "social_housing": 0.6,
+   "second_homes": -0.3
+  },
+  "social_housing": {
+   "log_density": 0.54,
+   "income": -0.48,
+   "poverty": 0.61,
+   "unemployment": 0.56,
+   "youth": 0.6,
+   "social_housing": 1.0,
+   "second_homes": -0.4
+  },
+  "second_homes": {
+   "log_density": -0.32,
+   "income": 0.12,
+   "poverty": -0.08,
+   "unemployment": -0.04,
+   "youth": -0.3,
+   "social_housing": -0.4,
+   "second_homes": 1.0
+  }
+ }
+}

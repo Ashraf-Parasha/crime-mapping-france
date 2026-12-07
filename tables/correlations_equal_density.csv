@@ -1,0 +1,9 @@
+,income,poverty,unemployment,youth,social_housing,second_homes
+Burglaries,0.286,-0.208,-0.138,-0.257,-0.241,0.106
+Non-violent thefts,-0.211,0.358,0.367,0.146,0.065,0.45
+Thefts from vehicles,-0.004,0.077,0.098,0.126,0.04,0.088
+Criminal damage,-0.59,0.674,0.664,0.2,0.359,0.214
+Non-domestic violence,-0.659,0.726,0.68,0.34,0.433,0.086
+Domestic violence,-0.673,0.694,0.639,0.34,0.473,-0.084
+Drug use,-0.432,0.525,0.485,0.223,0.264,0.203
+Fraud,0.309,-0.191,-0.134,-0.151,-0.235,0.352

@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{report-ash}   % shared report style (black and white text, colour in figures)
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+% Diverging palette of the correlations: blue (negative), white (zero), orange (positive)
+\pgfplotsset{colormap={correl}{color(0cm)=(colorA); color(1cm)=(colorA!45); color(2cm)=(white);
+  color(3cm)=(colorB!55); color(4cm)=(colorB!80!black)}}
+
+\begin{document}
+\reporttitle{Mapping Crime in France}
+            {What goes together with recorded crime, offence type by offence type}
+            {}
+
+\begin{keybox}
+\textbf{In short.} Across the 2,146 municipalities of metropolitan France with at least 5,000
+inhabitants (41 million people), recorded violence, criminal damage and drug use follow
+\textbf{poverty} first: in the poorest quarter of municipalities, \textbf{three times as much
+non-domestic violence} is recorded as in the most affluent quarter, and this link owes almost
+nothing to density. \textbf{Burglaries} and \textbf{fraud} follow the opposite logic: they are more
+frequent in \textbf{affluent} municipalities. Non-violent thefts follow density and tourism. These
+are correlations, not causes, and they concern \emph{recorded} offences.
+\end{keybox}
+
+%=============================================================
+\section{Problem statement}
+
+Every year, the French Ministry of the Interior publishes, municipality by municipality, the number
+of offences recorded by the police and the gendarmerie. These figures often feed rankings of
+``dangerous towns'' that lump all offences together and compare municipalities that have nothing in
+common. Yet a burglary, a street assault and a theft from a car have no reason to obey the same
+logic: neither the same victims, nor the same places, nor the same times.
+
+\begin{keybox}
+\textbf{Question.} Which characteristics of a municipality go together with a high rate of recorded
+crime, and do these characteristics change with the type of offence? We cross eight offence types
+with seven INSEE indicators, reasoning \emph{at equal density} so as not simply to rediscover that
+cities concentrate offences. Finally, we look at when in the year these offences are recorded.
+\end{keybox}
+
+The work is \emph{descriptive}: it measures statistical links and maps them. It does not claim to
+explain why one municipality experiences more crime than another.
+
+%=============================================================
+\section{Definitions}
+
+\begin{defn}{Recorded crime}
+All offences established by the police or the gendarmerie, usually after a complaint or during a
+check, and entered into their software. The Ministry's statistical service for internal security
+(SSMSI) publishes them by municipality, assigning them to the municipality where the offence took
+place. This is not all crime: an unreported theft does not appear.
+\end{defn}
+
+\begin{defn}{Offence type and counting unit}
+The SSMSI groups offences into indicators. Depending on the indicator, it counts \emph{offences}
+(burglaries, criminal damage), \emph{victims} (violence, fraud), \emph{vehicles} (thefts from
+vehicles) or \emph{persons implicated} (drug use, i.e.\ people arrested).
+\end{defn}
+
+\begin{defn}{Rate per 1,000 inhabitants}
+The annual number of offences divided by the resident population of the municipality, multiplied by
+1,000. It allows a city of 300,000 inhabitants to be compared with a town of 6,000.
+\end{defn}
+
+\begin{defn}{The INSEE indicators}
+\emph{Density}: inhabitants per km², taken as a logarithm because it ranges from 18 to 28,000.
+\emph{Median income}: the disposable income per consumption unit that splits the inhabitants into two
+halves. \emph{Poverty rate}: share of inhabitants living below 60\% of the national median income.
+\emph{Unemployment rate}: unemployed people among the labour force aged 15 to 64, as defined by the
+census. \emph{Share aged 15-29} in the population. \emph{Share of social housing} among main residences.
+\emph{Share of second homes} among dwellings, which identifies tourist municipalities.
+\end{defn}
+
+\begin{defn}{Rank (Spearman) correlation and correlation ``at equal density''}
+Municipalities are ranked by each variable, and we measure how far the two rankings agree: $+1$ if they
+are identical, $-1$ if they are reversed, $0$ if they are unrelated. Working on ranks makes the measure
+insensitive to extreme values. The \emph{partial} version, or ``at equal density'', first removes from
+each ranking what density alone predicts, then compares what remains.
+\end{defn}
+
+\begin{defn}{Seasonal index}
+The level of a month relative to the trend of the year, on a base of 100: an index of 120 in December
+means that 20\% more offences per day are recorded in December than in an average month.
+\end{defn}
+
+%=============================================================
+\section{Methods}
+
+The pipeline consists of three short Python scripts (figure~\ref{fig:pipeline}): \texttt{download.py}
+fetches the files, \texttt{crimes.py} builds the table of municipalities and computes all statistics,
+and \texttt{build\_map.py} produces the interactive map.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.5cm, >=Stealth, every node/.append style={minimum height=1.45cm}]
+  \node[block, text width=2.6cm] (a) {Crime by\\municipality\\{\footnotesize SSMSI, 2016-2025}};
+  \node[block, text width=2.6cm, below=0.35cm of a] (a2) {INSEE\\indicators\\{\footnotesize 2022 census}};
+  \coordinate (m) at ($(a.east)!0.5!(a2.east)$);
+  \node[block, text width=2.9cm, right=0.7cm of m] (b) {Table of\\2,146 municipalities\\{\footnotesize $\geq 5{,}000$ inhab.}};
+  \node[block, text width=2.7cm, right=of b] (c) {Raw and\\equal-density\\correlations};
+  \node[block, text width=2.6cm, below=0.35cm of c] (s) {Monthly series\\{\footnotesize 2012-2019}};
+  \node[block, text width=2.4cm, right=of c, fill=colorA!12, draw=colorA] (d) {Interactive\\map};
+  \node[block, text width=2.4cm, right=of s, fill=colorB!12, draw=colorB] (e) {Report\\and tables};
+  \draw[->, thick] (a.east) -- (b); \draw[->, thick] (a2.east) -- (b);
+  \draw[->, thick] (b) -- (c); \draw[->, thick, colorA] (c) -- (d); \draw[->, thick, colorB] (c) -- (e);
+  \draw[->, thick, colorB] (s) -- (e);
+\end{tikzpicture}
+\caption{Processing pipeline, from the official files to the map and the report.}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{Data and provenance.} Since the official sites (data.gouv.fr, insee.fr) cannot be reached from
+the computing environment, each official file is taken from a public mirror that republishes it
+unchanged, with its hash checked when one is published: the SSMSI municipal database of recorded crime,
+years 2016 to 2025, 2025 geography (GitHub mirror \texttt{uolaV/delinquance-france}); the INSEE 2022
+census, population by age and housing (public cache of the \texttt{hexagonal} project, md5 hashes
+checked); the INSEE ``comparateur de territoires'' database, 2025 edition, for area, 2022 unemployment,
+and 2021 median income and poverty rate (mirror \texttt{IanChel/MSPR-elections}); and the SSMSI monthly
+series by département known as ``état 4001'', from 1996 to August 2022 (mirror
+\texttt{MyMsprEPSI/presidential-prediction}).
+
+\textbf{Analytical choices.} We average the years 2023, 2024 and 2025 to smooth out year-to-year jolts.
+We keep municipalities of metropolitan France with at least 5,000 inhabitants: below that, a few
+offences more or less make the rate jump, and statistical confidentiality hides most figures. Paris,
+Lyon and Marseille each count as one municipality. This leaves 2,146 municipalities and 41 million
+inhabitants, i.e.\ 62\% of the metropolitan population. We keep the eight offence types best documented
+at this scale (table~\ref{tab:types}). When a figure is hidden by statistical confidentiality, we use the
+replacement value published by the ministry, the mean of the hidden municipalities of the département;
+this affects between 0 and 18\% of cells depending on the type.
+
+\textbf{Map.} Each municipality is a circle whose size follows its population. Its colour follows the
+rate, in seven equal-count classes, or the \emph{gap to density}: the observed rate divided by the rate
+that density alone would predict. A second layer colours the départements.
+
+%=============================================================
+\section{Calculations}
+
+Let $F_{c,t,y}$ be the number of offences of type $t$ recorded in municipality $c$ in year $y$, and
+$P_{c,y}$ its population.
+
+\textbf{Three-year mean rate.} Offences and populations are summed before dividing:
+\begin{equation}
+  \tau_{c,t} \;=\; 1{,}000 \times \frac{\sum_{y=2023}^{2025} F_{c,t,y}}{\sum_{y=2023}^{2025} P_{c,y}}.
+\end{equation}
+
+\textbf{Spearman correlation.} Let $R_c$ be the rank of municipality $c$ by rate $\tau_{c,t}$ and $S_c$
+its rank by an indicator $x$ (income, for example). The Spearman correlation is the Pearson correlation
+of the ranks:
+\begin{equation}
+  \rho \;=\; \frac{\sum_c (R_c - \bar R)(S_c - \bar S)}{\sqrt{\sum_c (R_c - \bar R)^2}\,\sqrt{\sum_c (S_c - \bar S)^2}}.
+\end{equation}
+
+\textbf{At equal density.} Let $D_c$ be the rank of the municipality by density. Each series of ranks is
+regressed on $D_c$ and the residuals are kept, i.e.\ the part that density does not explain:
+\begin{equation}
+  \tilde R_c = R_c - (\alpha + \beta D_c), \qquad \tilde S_c = S_c - (\gamma + \delta D_c),
+  \qquad \rho_{\text{partial}} = \operatorname{corr}(\tilde R, \tilde S).
+\end{equation}
+If $\rho_{\text{partial}}$ stays close to $\rho$, the link does not depend on density.
+
+\textbf{Share explained.} To measure what the indicators say \emph{together} about an offence type, we
+regress $\ln \tau_{c,t}$ on density alone, then on all seven indicators at once, and record the
+coefficient of determination
+\begin{equation}
+  R^2 \;=\; 1 - \frac{\sum_c (y_c - \hat y_c)^2}{\sum_c (y_c - \bar y)^2},
+\end{equation}
+the share of the differences between municipalities that the regression reproduces (0: none, 1: all).
+
+\textbf{Gap to density (map).} With $a_t$ and $b_t$ the coefficients of the line
+$\ln \tau = a_t + b_t \log_{10} d$, the ratio shown is $\tau_{c,t} \,/\, \exp(a_t + b_t \log_{10} d_c)$:
+$\times 2$ means twice as many offences as municipalities of the same density.
+
+\textbf{Seasonal index.} On the national series $y_m$ for month $m$ (2012-2019, before the COVID-19
+crisis), we divide by the number of days in the month, compute the trend $T_m$ with a twelve-month
+centred moving average, and then average the ratios by calendar month $k$:
+\begin{equation}
+  I_k \;=\; 100 \times \frac{\overline{(y_m/T_m)}_{\,m \equiv k}}{\frac{1}{12}\sum_{j=1}^{12}\overline{(y_m/T_m)}_{\,m \equiv j}}.
+\end{equation}
+
+%=============================================================
+\section{Results}
+
+\subsection{Two families of offences with opposite drivers}
+
+Figure~\ref{fig:correl} gives the 48 correlations at equal density. It reads row by row and reveals two
+blocks. \textbf{Violence} (non-domestic and domestic), \textbf{criminal damage} and \textbf{drug use} are
+strongly linked to poverty ($\rho$ from $0.53$ to $0.73$) and unemployment, negatively to median income,
+and more modestly to social housing and the share of young people. Conversely, \textbf{burglaries} and
+\textbf{fraud} go with \emph{higher} income ($+0.29$ and $+0.31$), which is consistent with the idea that
+there is more to steal, although the data cannot prove it. \textbf{Non-violent thefts} stand out through
+their link with second homes ($+0.45$): tourist municipalities see far more people pass through than
+their residents.
+
+\pgfplotstableread{data/corr_partial.dat}\corr
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10.4cm, height=8.4cm, enlargelimits=false, grid=none, axis on top,
+  xmin=-0.5, xmax=5.5, ymin=-0.5, ymax=7.5,
+  colormap name=correl, point meta min=-0.8, point meta max=0.8,
+  colorbar, colorbar style={width=0.25cm, font=\scriptsize, ytick={-0.8,-0.4,0,0.4,0.8}},
+  xtick={0,...,5}, ytick={0,...,7}, y dir=reverse,
+  xticklabels={Median income, Poverty, Unemployment, Aged 15-29, Social housing, Second homes},
+  yticklabels={Burglaries, Non-violent thefts, Thefts from vehicles, Criminal damage,
+    Non-domestic violence, Domestic violence, Drug use, Fraud},
+  x tick label style={rotate=30, anchor=north east, font=\footnotesize},
+  y tick label style={font=\footnotesize}, tick style={draw=none},
+  nodes near coords={\pgfmathprintnumber[fixed, fixed zerofill, precision=2]{\pgfplotspointmeta}},
+  nodes near coords style={font=\scriptsize, anchor=center}]
+\addplot[matrix plot*, mesh/cols=6, point meta=explicit] table[x=x, y=y, meta=r] {\corr};
+\end{axis}
+\end{tikzpicture}
+\caption{Spearman correlations at equal density, over 2,146 municipalities. Orange: the offence rate is
+higher where the indicator is high; blue: lower.}
+\label{fig:correl}
+\end{figure}
+
+Density, for its part, changes things less than one might think. The \emph{raw} correlations, before
+controlling for density, are almost identical for violence (poverty: $0.75$ raw, $0.73$ at equal density):
+this is not a mere ``big city'' effect. Density matters mainly for \textbf{thefts}: on its own it
+reproduces 19\% of the differences between municipalities for non-violent thefts and 17\% for thefts from
+vehicles, against 2 to 9\% for the other offences (table~\ref{tab:types}). Among municipalities of 5,000
+inhabitants or more, density mainly separates centres from suburbs, and social composition weighs more.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.7cm}, width=0.47\linewidth, height=5.8cm,
+  ymode=log, yticklabel style={/pgf/number format/.cd, fixed}, log ticks with fixed point]
+\nextgroupplot[xlabel={Poverty rate (\%)}, ylabel={Offences per 1,000 inhab. per year},
+  title={\small Non-domestic violence}, xmin=0, xmax=48, ymin=0.15, ymax=15]
+\addplot[only marks, mark=*, mark size=0.9pt, colorD, fill opacity=0.35, draw opacity=0.35]
+  table[x=poverty, y=violence] {data/scatter.dat};
+\nextgroupplot[xlabel={Median income (thousand €)}, title={\small Residential burglaries},
+  xmin=14, xmax=49, ymin=0.1, ymax=15]
+\addplot[only marks, mark=*, mark size=0.9pt, colorA, fill opacity=0.35, draw opacity=0.35]
+  table[x expr=\thisrow{income}/1000, y=burglaries] {data/scatter.dat};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Each point is a municipality (logarithmic vertical scale). Left, $\rho = 0.75$; right,
+$\rho = 0.28$: the two links run in opposite directions, and the second is much looser.}
+\label{fig:scatter}
+\end{figure}
+
+\begin{table}[h]
+\centering
+\caption{Median rate by offence type, in the least poor (Q1) and poorest (Q4) quarters of municipalities,
+and share of the differences between municipalities explained ($R^2$).}
+\label{tab:types}
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Median rate (‰ per year)} & \multicolumn{2}{c}{$R^2$} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Offence type & Unit & All & Q1 & Q4 & density & 7 indic. \\
+\midrule
+Residential burglaries & offence & 2.94 & 3.30 & 2.67 & 0.02 & 0.13 \\
+Non-violent thefts against persons & victim & 5.80 & 4.20 & 7.94 & 0.19 & 0.46 \\
+Thefts from vehicles & vehicle & 2.43 & 2.02 & 2.82 & 0.17 & 0.21 \\
+Destruction and criminal damage & offence & 7.99 & 5.72 & 10.98 & 0.09 & 0.53 \\
+Non-domestic physical violence & victim & 2.69 & 1.52 & 4.61 & 0.07 & 0.46 \\
+Domestic physical violence & victim & 3.59 & 2.58 & 4.96 & 0.03 & 0.44 \\
+Drug use & person implicated & 2.86 & 1.34 & 5.66 & 0.08 & 0.33 \\
+Fraud and payment fraud & victim & 6.09 & 6.19 & 5.78 & 0.04 & 0.21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:types} makes these links concrete. Between the least poor and the poorest quarter of
+municipalities, the median rate of non-domestic violence rises from $1.5$ to $4.6$ offences per 1,000
+inhabitants (\textbf{×3}), that of drug use from $1.3$ to $5.7$ (×4.2), while that of burglaries
+\emph{falls} from $3.3$ to $2.7$. The $R^2$ values recall the limits of the exercise: the seven indicators
+together reproduce about half of the differences for violence and criminal damage, but only 13\% for
+burglaries, which therefore depend mostly on other factors (type of housing, accessibility, isolated
+houses\dots) that these indicators do not describe.
+
+\subsection{The geography of the départements}
+
+Figure~\ref{fig:map} shows two geographies that do not overlap. Non-domestic violence draws a crescent
+running through the North, Île-de-France and the Mediterranean rim, and peaks in Paris ($4.9$~‰) and
+Seine-Saint-Denis ($4.7$~‰), against $1.8$~‰ in the Manche. Domestic violence peaks in the Pas-de-Calais
+($5.9$~‰). Burglaries, on the other hand, affect the Gironde, the Rhône valley, Provence and the Centre,
+and spare Corsica and the Lozère.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{../figures/departements_map.pdf}
+\caption{Mean département rates 2023-2025, all municipalities included, for two offences.}
+\label{fig:map}
+\end{figure}
+
+\subsection{A seasonality specific to each offence}
+
+Figure~\ref{fig:season} gives the national seasonal profiles. \textbf{Burglaries} rise sharply in autumn
+and peak in December (index 128, against 88 in May): short days leave homes empty in the dark in the late
+afternoon. \textbf{Physical violence} peaks in June (109), with long evenings outdoors. \textbf{Drug use}
+falls by 21\% between March and August: consumption is unlikely to collapse in summer, and this trough
+more likely reflects fewer checks during the holidays. \textbf{Pickpocketing} peaks in July (112), with
+the influx of tourists. Almost all series dip in August, a month when fewer complaints are filed and
+staffing is reduced.
+
+\pgfplotstableread{data/season.dat}\season
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.86\linewidth, height=5.6cm, cycle list name=palette, xmin=1, xmax=12,
+  xtick={1,...,12}, xticklabels={Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec},
+  x tick label style={font=\footnotesize}, ylabel={Index (average month = 100)}, ymin=84, ymax=131, ytick={90,100,...,130},
+  legend style={font=\scriptsize, at={(0.5,1.03)}, anchor=south, legend columns=2}]
+\addplot table[x=month, y=burglaries] {\season};
+\addplot table[x=month, y=violence] {\season};
+\addplot table[x=month, y=drugs] {\season};
+\addplot table[x=month, y=pickpocketing] {\season};
+\draw[guide, dashed] (axis cs:1,100) -- (axis cs:12,100);
+\legend{Residential burglaries, Physical violence, Drug use, Pickpocketing}
+\end{axis}
+\end{tikzpicture}
+\caption{Monthly seasonal index, metropolitan France, 2012-2019 (SSMSI état 4001), in offences per day.}
+\label{fig:season}
+\end{figure}
+
+%=============================================================
+\section{Conclusion and limitations}
+
+\begin{keybox}
+\textbf{Answer.} There is not \emph{one} kind of crime but at least two. Recorded violence, criminal
+damage and drug use go together with poverty and unemployment, at equal density, with rank correlations
+of $0.5$ to $0.7$ and differences of up to threefold between poor and affluent municipalities. Burglaries
+and fraud follow the opposite logic and affect affluent municipalities more. Non-violent thefts follow
+density and tourism. Each offence also has its own calendar: burglaries in winter, violence in early
+summer.
+\end{keybox}
+
+These results must be read with several caveats.
+
+\begin{itemize}
+  \item \textbf{Correlation is not causation.} The indicators are strongly linked to one another (poverty
+    and unemployment: $\rho = 0.90$; poverty and income: $-0.87$) and it is impossible to say which one
+    ``counts''. A poor municipality differs from an affluent one in a thousand other unobserved ways. And a
+    link between municipalities says nothing about individuals: it is not necessarily the poor residents
+    who commit or suffer the offences (the so-called ecological fallacy).
+  \item \textbf{Police activity and complaints are measured too.} Recorded offences depend on the
+    propensity to file a complaint, which varies with the offence and the social setting, and on the
+    presence of law enforcement. This is glaring for drug use, counted in people arrested: its rate
+    largely reflects the intensity of checks, as its summer trough shows.
+  \item \textbf{Resident population is not present population.} Rates are expressed per inhabitant.
+    Tourist municipalities, shopping or business centres and central cities host far more people during
+    the day or in summer, which mechanically inflates their rates: Paris has the highest rate of
+    non-violent thefts ($48.8$~‰), for a present population far larger than its 2.1 million inhabitants.
+  \item \textbf{Place of the offence and victim's home.} Offences are assigned to the municipality where
+    they occurred; for fraud, often committed remotely, this place is in practice often the victim's home.
+  \item \textbf{Statistical confidentiality and scope.} Small counts are hidden and replaced by a
+    département average, which mainly affects rural départements on the map. The analysis excludes
+    municipalities under 5,000 inhabitants and the overseas territories. The monthly series stops in
+    August 2022; seasonality is measured over 2012-2019 to avoid the lockdowns.
+  \item \textbf{Data retrieved from mirrors.} The official files come from public copies; hashes were
+    checked for the census; the municipal database has the exact structure of the ministry's file
+    (34,920 municipalities, 15 indicators, 10 years), but a comparison with data.gouv.fr remains desirable.
+\end{itemize}
+
+A natural extension would be to express rates relative to an estimate of the present population
+(tourist nights, jobs) and to follow the 2016-2025 trend of each offence type.
+
+\end{document}
