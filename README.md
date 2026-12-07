@@ -35,7 +35,7 @@ was taken from a public mirror that republishes it.
 - **INSEE "comparateur de territoires", 2025 edition** (area, unemployment, median income, poverty):
   via [IanChel/MSPR-elections](https://github.com/IanChel/MSPR-elections).
 - **Outlines**: [gregoiredavid/france-geojson](https://github.com/gregoiredavid/france-geojson);
-  Leaflet 1.9.4 (BSD-2), basemap © OpenStreetMap © CARTO, Inter font (SIL OFL 1.1).
+  Leaflet 1.9.4 (BSD-2), basemap © Esri, © OpenStreetMap, Inter font (SIL OFL 1.1).
 
 ## Method
 

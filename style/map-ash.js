@@ -4,7 +4,7 @@ const Ash = (() => {
   const num = (x, n = 1) => x.toLocaleString("en-GB", { minimumFractionDigits: n, maximumFractionDigits: n });
 
   // Vector base layer (départements) under the tiles: without a network, France is still drawn.
-  // With a network, the CARTO basemap covers it and its place names are drawn above the data.
+  // With a network, the Esri basemap covers it and its place names are drawn above the data.
   function map(id, outlines, attribution) {
     const c = L.map(id, { preferCanvas: true, zoomControl: false, minZoom: innerWidth > 820 ? 5 : 4, maxZoom: 14,
       zoomSnap: 0.25 });
@@ -14,10 +14,10 @@ const Ash = (() => {
     c.getPane("labels").classList.add("leaflet-etiquettes-pane");
     L.geoJSON(outlines, { pane: "base", interactive: false,
       style: { color: "#C3CBD6", weight: 0.8, fillColor: "#F6F6F2", fillOpacity: 1 } }).addTo(c);
-    const opt = { subdomains: "abcd", maxZoom: 19, detectRetina: true };
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png",
-      { ...opt, attribution: "&copy; OpenStreetMap &copy; CARTO · " + attribution }).addTo(c);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png",
+    const opt = { maxNativeZoom: 16, maxZoom: 19 };
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      { ...opt, attribution: "&copy; Esri, HERE, Garmin, &copy; OpenStreetMap · " + attribution }).addTo(c);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
       { ...opt, pane: "labels" }).addTo(c);
     c.viewFrance = () => c.fitBounds([[41.4, -4.9], [51.1, 9.6]], { padding: [14, 14] });
     c.viewFrance();
