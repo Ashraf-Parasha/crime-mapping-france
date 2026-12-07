@@ -3,9 +3,9 @@
 **Which characteristics of a municipality go together with recorded crime, offence type by offence type?**
 Data science · descriptive statistics · partial correlations · seasonality · web mapping · Python, pandas, Leaflet
 
-[![Preview of the interactive map](docs/map_preview.png)](https://ashraf-parasha.github.io/crimes-delits-en/crime_map.html)
+[![Preview of the interactive map](docs/map_preview.png)](https://ashraf-parasha.github.io/crime-mapping-france/crime_map.html)
 
-🗺️ [Open the interactive map](https://ashraf-parasha.github.io/crimes-delits-en/crime_map.html) · 📄 [PDF report (7 pages)](crime_mapping_report.pdf)
+🗺️ [Open the interactive map](https://ashraf-parasha.github.io/crime-mapping-france/crime_map.html) · 📄 [PDF report (7 pages)](crime_mapping_report.pdf)
 
 French version of this project: [crimes-delits](https://github.com/Ashraf-Parasha/crimes-delits)
 
