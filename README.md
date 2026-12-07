@@ -5,11 +5,9 @@ Data science · descriptive statistics · partial correlations · seasonality ·
 
 [![Preview of the interactive map](docs/map_preview.png)](https://ashraf-parasha.github.io/crime-mapping-france/crime_map.html)
 
-🗺️ [Open the interactive map](https://ashraf-parasha.github.io/crime-mapping-france/crime_map.html) · 📄 [PDF report (7 pages)](crime_mapping_report.pdf)
+🗺️ [Open the interactive map](https://ashraf-parasha.github.io/crime-mapping-france/crime_map.html) · 📄 [PDF report (7 pages)](crime_mapping_report.pdf) · 🇫🇷 [French version of this project](https://github.com/Ashraf-Parasha/crimes-delits)
 
-French version of this project: [crimes-delits](https://github.com/Ashraf-Parasha/crimes-delits)
-
-## Problem statement
+## Research question
 
 "Crime" is often discussed as a single block. **Are burglaries, violence, thefts and fraud concentrated in the
 same municipalities, and which social characteristics do they go together with? At what time of year are they
@@ -28,7 +26,7 @@ was taken from a public mirror that republishes it.
 
 - **Recorded crime by municipality, 2016-2025**: SSMSI municipal database (French Ministry of the Interior,
   open licence), via [uolaV/delinquance-france](https://github.com/uolaV/delinquance-france).
-- **Monthly series by département, 1996 - August 2022**: SSMSI "état 4001", via
+- **Monthly series by department, 1996 - August 2022**: SSMSI "état 4001" table (official name), via
   [MyMsprEPSI/presidential-prediction](https://github.com/MyMsprEPSI/presidential-prediction).
 - **INSEE 2022 census** (age, housing): public cache of the
   [hexagonal](https://github.com/lafranceinsoumise/hexagonal) project, md5 hashes checked.
@@ -42,9 +40,9 @@ was taken from a public mirror that republishes it.
 1. **Table of municipalities**: rate per 1,000 inhabitants for each offence type, joined to the INSEE indicators.
 2. **Raw correlations, then at equal density** (partial correlations), since urban density explains a large
    part of raw rates; multiple regression to separate poverty from income.
-3. **Seasonality**: mean monthly index over 2012-2019 from the département series.
+3. **Seasonality**: mean monthly index over 2012-2019 from the department series.
 4. **Self-contained interactive map**: eight offence types, raw rate or gap to what density would predict,
-   département layer, ranking of cities, municipality card on click.
+   department layer, ranking of cities, municipality card on click.
 
 ## Results
 
@@ -61,7 +59,7 @@ was taken from a public mirror that republishes it.
 Seasonality (2012-2019): burglaries highest in December (index 128, against 88 in May), violence in June (109),
 pickpocketing in July (112), drug use lowest in August (88).
 
-![Rates by département](figures/departements_map.png)
+![Rates by department](figures/departements_map.png)
 
 ## Limitations
 
@@ -93,7 +91,7 @@ The map also works locally: download `crime_map.html` and open it in a browser.
 | `crimes.py` | Table of municipalities, raw and partial correlations, regression, seasonality |
 | `build_map.py`, `map_template.html` | Generation of the interactive map |
 | `crime_map.html` | The map, self-contained (a single file) |
-| `tables/` | Results: municipalities, correlations, regression, départements |
+| `tables/` | Results: municipalities, correlations, regression, departments |
 | `style/`, `vendor/` | Shared web style and Leaflet |
 | `report/` | LaTeX source of the report and the data of its figures |
 | `crime_mapping_report.pdf` | 7-page report |
